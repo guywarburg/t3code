@@ -86,6 +86,17 @@ describe("captureFromRawOutput", () => {
     });
   });
 
+  it("keeps only the last frame of a redrawn line and the links still on screen", () => {
+    const raw =
+      "Downloading 50%\rDownloading 100%\r\n" +
+      "\u001b]8;;https://old.example/\u0007old\u001b]8;;\u0007\rsee \u001b]8;;https://new.example/\u0007new\u001b]8;;\u0007\r\r\n$ ";
+
+    expect(captureFromRawOutput(raw)).toEqual({
+      text: "Downloading 100%\nsee new\n$",
+      links: ["https://new.example/"],
+    });
+  });
+
   it("leaves no debris from charset, keypad or device-control sequences", () => {
     const raw =
       "\u001b(B\u001b[mhello\u001b=\u001b>\n" +

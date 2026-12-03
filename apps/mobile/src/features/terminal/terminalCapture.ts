@@ -48,14 +48,20 @@ const CONTROL_SEQUENCE_PATTERN =
  * sequences removed and carriage-return overwrites applied, plus their OSC 8 targets.
  */
 export function captureFromRawOutput(raw: string): TerminalCapture {
-  const lines = raw.replace(/\r\n/gu, "\n").split("\n").slice(-FALLBACK_CAPTURE_MAX_LINES);
-  const recent = lines.join("\n");
-  const hyperlinks = Array.from(recent.matchAll(OSC_8_PATTERN), (match) => match[1] ?? "");
-  const text = lines
+  // Each carriage return redraws its line, so only the text after the last one is on screen.
+  const visibleLines = raw
+    .replace(/\r\n/gu, "\n")
+    .split("\n")
+    .slice(-FALLBACK_CAPTURE_MAX_LINES)
     .map((line) => {
-      const visible = line.slice(line.lastIndexOf("\r") + 1);
-      return (visible.length > 0 ? visible : line).replace(CONTROL_SEQUENCE_PATTERN, "").trimEnd();
-    })
+      const drawn = line.replace(/\r+$/u, "");
+      return drawn.slice(drawn.lastIndexOf("\r") + 1);
+    });
+  const hyperlinks = visibleLines.flatMap((line) =>
+    Array.from(line.matchAll(OSC_8_PATTERN), (match) => match[1] ?? ""),
+  );
+  const text = visibleLines
+    .map((line) => line.replace(CONTROL_SEQUENCE_PATTERN, "").trimEnd())
     .join("\n")
     .replace(/\n+$/u, "");
   return captureFrom(text, hyperlinks);

@@ -116,6 +116,7 @@ function TerminalHeader(props: {
   readonly onDecreaseFontSize: () => void;
   readonly onIncreaseFontSize: () => void;
   readonly onOpenNewTerminal: () => void;
+  readonly canOpenOutput: boolean;
   readonly onOpenOutput: () => void;
   readonly onSelectTerminal: (terminalId: string) => void;
 }) {
@@ -191,6 +192,7 @@ function TerminalHeader(props: {
                         id: "terminal-output",
                         title: gt`Copy, links & attach`,
                         icon: "doc.on.doc",
+                        disabled: !props.canOpenOutput,
                         onPress: props.onOpenOutput,
                       },
                     ],
@@ -856,6 +858,15 @@ function ThreadTerminal(props: {
     void KeyboardController.dismiss();
   };
 
+  // Mirrors the body's state branches below: true only while the terminal surface is mounted.
+  const showsTerminalSurface =
+    isEnvironmentReady &&
+    (terminalSession.data !== null || terminalSession.error !== null) &&
+    (canReadTerminal || canOperateTerminal) &&
+    !(canOperateTerminal && launchLocation === null) &&
+    !(!canOperateTerminal && !hasTerminalTarget) &&
+    !(terminal.error !== null && (!canOperateTerminal || terminal.status === "error"));
+
   const showCapture = (capture: TerminalCapture) => {
     if (capture.text.trim()) setCapturedOutput(capture);
     else
@@ -866,6 +877,8 @@ function ThreadTerminal(props: {
   };
 
   const handleOpenOutput = () => {
+    // A capture request pending while the surface is unmounted would fire on its first mount.
+    if (!showsTerminalSurface) return;
     void KeyboardController.dismiss();
     if (hasNativeTerminalSurface()) {
       captureSequenceRef.current += 1;
@@ -940,6 +953,7 @@ function ThreadTerminal(props: {
         onDecreaseFontSize={handleDecreaseFontSize}
         onIncreaseFontSize={handleIncreaseFontSize}
         onOpenNewTerminal={handleOpenNewTerminal}
+        canOpenOutput={showsTerminalSurface}
         onOpenOutput={handleOpenOutput}
         onSelectTerminal={handleSelectTerminal}
       />
@@ -1071,7 +1085,8 @@ function ThreadTerminal(props: {
                 <Pressable
                   accessibilityRole="button"
                   onPress={handleOpenOutput}
-                  className="min-h-[44px] justify-center px-4 pt-2"
+                  // Clears the floating Show keyboard button at the bottom right.
+                  className="min-h-[44px] justify-center pl-4 pr-20 pt-2"
                   style={{
                     paddingBottom: 8 + (nativeColumnMetrics?.safeArea.bottom ?? insets.bottom),
                   }}

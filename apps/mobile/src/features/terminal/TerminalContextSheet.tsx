@@ -40,7 +40,9 @@ export function TerminalContextSheet(props: {
   const selectedText = lines.slice(range.start, range.end + 1).join("\n");
   const copy = (text: string) => {
     setCopied(text);
-    void Clipboard.setStringAsync(text).catch(() => setCopied(null));
+    void Clipboard.setStringAsync(text).catch(() =>
+      setCopied((current) => (current === text ? null : current)),
+    );
   };
   const tooLarge = selectedText.length > COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS;
   const attach = () => {
@@ -86,8 +88,15 @@ export function TerminalContextSheet(props: {
               <T>Links</T>
             </Text>
             <View className="overflow-hidden rounded-xl bg-card-alt">
-              {props.capture.links.map((url) => (
-                <View key={url} className="flex-row items-center gap-1 py-1 pl-3 pr-1">
+              {props.capture.links.map((url, index) => (
+                <View
+                  key={url}
+                  className={
+                    index === 0
+                      ? "flex-row items-center gap-1 py-1 pl-3 pr-1"
+                      : "flex-row items-center gap-1 border-t border-border py-1 pl-3 pr-1"
+                  }
+                >
                   <Pressable
                     accessibilityRole="link"
                     accessibilityLabel={gt`Open ${{ url }}`}
@@ -100,7 +109,7 @@ export function TerminalContextSheet(props: {
                     }
                     onLongPress={() => copy(url)}
                   >
-                    <Text className="font-mono text-sm text-primary">{url}</Text>
+                    <Text className="font-mono text-sm text-primary-text">{url}</Text>
                   </Pressable>
                   <IconButton
                     accessibilityLabel={copied === url ? gt`Link copied` : gt`Copy link`}

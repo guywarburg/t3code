@@ -506,6 +506,14 @@ Java_expo_modules_t3terminal_GhosttyBridge_nativeViewportHyperlinks(JNIEnv* env,
   std::vector<uint8_t> buffer(256);
   std::string previous;
   for (uint16_t y = 0; y < rows; ++y) {
+    GhosttyGridRef row_ref{};
+    // Rows flag whether any cell holds a hyperlink, so most rows skip the per-cell scan.
+    if (ghostty_terminal_grid_ref(session->terminal, ViewportPoint(0, y), &row_ref) !=
+            GHOSTTY_SUCCESS ||
+        !RowFlag(row_ref, GHOSTTY_ROW_DATA_HYPERLINK)) {
+      previous.clear();
+      continue;
+    }
     for (uint16_t x = 0; x < cols; ++x) {
       GhosttyGridRef ref{};
       if (ghostty_terminal_grid_ref(session->terminal, ViewportPoint(x, y), &ref) !=

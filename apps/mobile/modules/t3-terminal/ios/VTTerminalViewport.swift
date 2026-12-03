@@ -372,6 +372,14 @@ final class VTTerminalViewport: UIView {
     var uriBuffer = [UInt8](repeating: 0, count: 256)
     var previous: String?
     for y in 0..<rows {
+      var rowRef = GhosttyGridRef()
+      // Rows flag whether any cell holds a hyperlink, so most rows skip the per-cell scan.
+      guard ghostty_terminal_grid_ref(terminal, viewportPoint(0, y), &rowRef) == GHOSTTY_SUCCESS,
+        rowFlag(&rowRef, GHOSTTY_ROW_DATA_HYPERLINK)
+      else {
+        previous = nil
+        continue
+      }
       for x in 0..<cols {
         var ref = GhosttyGridRef()
         var written = 0
