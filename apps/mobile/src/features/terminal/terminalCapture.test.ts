@@ -50,6 +50,21 @@ describe("resolveTerminalCapture", () => {
     ]);
   });
 
+  it("drops links that hide characters or have no host", () => {
+    const capture = resolveTerminalCapture({
+      text: "fake https://evil.example/\u202egnp.exe and https://ok.example/a\u200bb",
+      hyperlinks: [
+        "https://x.example/ a b",
+        "http://",
+        "https://user@/path",
+        "https://bell.example/\u0007",
+        "https://fine.example/docs",
+      ],
+    });
+
+    expect(capture.links).toEqual(["https://fine.example/docs"]);
+  });
+
   it("trims sentence punctuation and brackets around a URL", () => {
     const capture = resolveTerminalCapture({
       text: "Docs (see https://example.com/docs/a_(b).) and https://example.com/x.",
@@ -71,11 +86,19 @@ describe("captureFromRawOutput", () => {
     });
   });
 
+  it("leaves no debris from charset, keypad or device-control sequences", () => {
+    const raw =
+      "\u001b(B\u001b[mhello\u001b=\u001b>\n" +
+      "\u001bP+q544e\u001b\\done\u001b7 \u001b8\u001b)0ok\u001b_apc\u001b\\";
+
+    expect(captureFromRawOutput(raw).text).toBe("hello\ndone ok");
+  });
+
   it("keeps only the most recent lines", () => {
-    const raw = Array.from({ length: 600 }, (_, index) => `line ${index}`).join("\n");
+    const raw = Array.from({ length: 300 }, (_, index) => `line ${index}`).join("\n");
     const lines = captureFromRawOutput(raw).text.split("\n");
 
-    expect(lines).toHaveLength(500);
+    expect(lines).toHaveLength(200);
     expect(lines[0]).toBe("line 100");
   });
 });

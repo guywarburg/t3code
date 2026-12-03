@@ -391,6 +391,29 @@ GhosttyPoint ViewportPoint(uint16_t x, uint16_t y) {
   return point;
 }
 
+bool RowFlag(const GhosttyGridRef& ref, GhosttyRowData data) {
+  GhosttyRow row = 0;
+  bool flag = false;
+  return ghostty_grid_ref_row(&ref, &row) == GHOSTTY_SUCCESS &&
+         ghostty_row_get(row, data, &flag) == GHOSTTY_SUCCESS && flag;
+}
+
+bool ScreenRowBeside(GhosttyTerminal terminal, const GhosttyGridRef& ref, uint16_t x, int offset,
+                     GhosttyGridRef* out) {
+  GhosttyPointCoordinate coordinate{};
+  if (ghostty_terminal_point_from_grid_ref(terminal, &ref, GHOSTTY_POINT_TAG_SCREEN,
+                                           &coordinate) != GHOSTTY_SUCCESS) {
+    return false;
+  }
+  const int64_t y = static_cast<int64_t>(coordinate.y) + offset;
+  if (y < 0) return false;
+  GhosttyPoint point{};
+  point.tag = GHOSTTY_POINT_TAG_SCREEN;
+  point.value.coordinate.x = x;
+  point.value.coordinate.y = static_cast<uint32_t>(y);
+  return ghostty_terminal_grid_ref(terminal, point, out) == GHOSTTY_SUCCESS;
+}
+
 jbyteArray ToByteArray(JNIEnv* env, const uint8_t* bytes, size_t len) {
   auto result = env->NewByteArray(static_cast<jsize>(len));
   if (result != nullptr && len > 0) {
@@ -423,6 +446,23 @@ Java_expo_modules_t3terminal_GhosttyBridge_nativeViewportText(JNIEnv* env, jclas
       ghostty_terminal_grid_ref(session->terminal, ViewportPoint(cols - 1, rows - 1),
                                 &selection.end) != GHOSTTY_SUCCESS) {
     return nullptr;
+  }
+  // Follow a soft-wrapped line past either viewport edge, so a URL cut by the edge stays whole.
+  for (int step = 0; step < 64; ++step) {
+    GhosttyGridRef above{};
+    if (!RowFlag(selection.start, GHOSTTY_ROW_DATA_WRAP_CONTINUATION) ||
+        !ScreenRowBeside(session->terminal, selection.start, 0, -1, &above)) {
+      break;
+    }
+    selection.start = above;
+  }
+  for (int step = 0; step < 64; ++step) {
+    GhosttyGridRef below{};
+    if (!RowFlag(selection.end, GHOSTTY_ROW_DATA_WRAP) ||
+        !ScreenRowBeside(session->terminal, selection.end, cols - 1, 1, &below)) {
+      break;
+    }
+    selection.end = below;
   }
   GhosttyFormatter formatter = nullptr;
   if (ghostty_formatter_terminal_new(nullptr, &formatter, session->terminal) !=

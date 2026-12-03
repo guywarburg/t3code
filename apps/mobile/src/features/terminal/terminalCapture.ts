@@ -16,11 +16,18 @@ export interface TerminalCapture {
   readonly links: ReadonlyArray<string>;
 }
 
+// Whitespace, controls and bidi overrides would make the listed link read differently from
+// the one that opens; a link also needs a host.
+const UNSAFE_LINK_CHARACTER =
+  /[\s\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/u;
+const LINK_WITH_HOST = /^https?:\/\/(?:[^/?#@]*@)?[^/?#@]+(?:[/?#]|$)/iu;
+
+function isListableLink(url: string): boolean {
+  return isTerminalUrl(url) && LINK_WITH_HOST.test(url) && !UNSAFE_LINK_CHARACTER.test(url);
+}
+
 function captureFrom(text: string, hyperlinks: ReadonlyArray<string>): TerminalCapture {
-  const links = new Set(extractTerminalUrls(text));
-  for (const hyperlink of hyperlinks) {
-    if (isTerminalUrl(hyperlink)) links.add(hyperlink);
-  }
+  const links = new Set([...extractTerminalUrls(text), ...hyperlinks].filter(isListableLink));
   return { text, links: [...links] };
 }
 
@@ -28,10 +35,13 @@ export function resolveTerminalCapture(event: NativeTerminalCaptureEvent): Termi
   return captureFrom(event.unwrappedText ?? event.text, event.hyperlinks ?? []);
 }
 
-const FALLBACK_CAPTURE_MAX_LINES = 500;
+// About the most rows a native viewport holds; the sheet does not virtualize its lines.
+const FALLBACK_CAPTURE_MAX_LINES = 200;
 const OSC_8_PATTERN = /\u001b\]8;[^;\u0007\u001b]*;([^\u0007\u001b]*)(?:\u0007|\u001b\\)/gu;
+// OSC, then DCS/SOS/PM/APC strings, CSI, charset designations such as tput's `ESC ( B`,
+// single-character escapes, and the remaining C0 controls.
 const CONTROL_SEQUENCE_PATTERN =
-  /\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)|\u001b\[[0-?]*[ -/]*[@-~]|\u001b[@-Z\\-_]|[\u0000-\u0008\u000b-\u001f\u007f]/gu;
+  /\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)|\u001b[PX^_][^\u001b]*\u001b\\|\u001b\[[0-?]*[ -/]*[@-~]|\u001b[()*+\-./][ -~]|\u001b[ -/]*[0-~]|[\u0000-\u0008\u000b-\u001f\u007f]/gu;
 
 /**
  * For the text fallback surface, which shows raw output: the last lines with escape

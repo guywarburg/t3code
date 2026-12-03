@@ -183,6 +183,18 @@ function TerminalHeader(props: {
                       },
                     ],
                   },
+                  {
+                    id: "terminal-output-group",
+                    inline: true,
+                    items: [
+                      {
+                        id: "terminal-output",
+                        title: gt`Copy, links & attach`,
+                        icon: "doc.on.doc",
+                        onPress: props.onOpenOutput,
+                      },
+                    ],
+                  },
                   ...props.sessions.map((session) => ({
                     id: `terminal-session:${session.terminalId}`,
                     title: session.displayLabel,
@@ -202,12 +214,6 @@ function TerminalHeader(props: {
                     selected: session.terminalId === props.terminalId,
                     onPress: () => props.onSelectTerminal(session.terminalId),
                   })),
-                  {
-                    id: "terminal-output",
-                    title: gt`Copy, links & attach`,
-                    icon: "doc.on.doc",
-                    onPress: props.onOpenOutput,
-                  },
                   {
                     id: "terminal-new",
                     disabled: !props.canOperateTerminal,

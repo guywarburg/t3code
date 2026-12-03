@@ -50,7 +50,7 @@ export function TerminalContextSheet(props: {
       kind: "terminal" as const,
       contextId: ComposerContextId.make(uuidv4()),
       // oxlint-disable-next-line t3code/no-untranslated-copy -- context label sent to the agent with the terminal text
-      label: `${props.terminalLabel} · visible lines ${range.start + 1}–${range.end + 1}`,
+      label: `${props.terminalLabel} · lines ${range.start + 1}–${range.end + 1} of visible output`,
       terminalId: props.terminalId,
       // oxlint-disable-next-line t3code/no-untranslated-copy -- context label sent to the agent with the terminal text
       terminalLabel: `${props.terminalLabel} (visible output)`,
@@ -93,7 +93,11 @@ export function TerminalContextSheet(props: {
                     accessibilityLabel={gt`Open ${{ url }}`}
                     accessibilityHint={gt`Long press to copy the link.`}
                     className="flex-1 py-2"
-                    onPress={() => void tryOpenExternalUrl(url, "external-link")}
+                    onPress={() =>
+                      void tryOpenExternalUrl(url, "external-link").then((opened) => {
+                        if (!opened) Dialog.alert(gt`Could not open link`, url);
+                      })
+                    }
                     onLongPress={() => copy(url)}
                   >
                     <Text className="font-mono text-sm text-primary">{url}</Text>

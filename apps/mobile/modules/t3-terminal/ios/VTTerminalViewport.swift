@@ -322,6 +322,38 @@ final class VTTerminalViewport: UIView {
       ghostty_terminal_grid_ref(terminal, viewportPoint(cols - 1, rows - 1), &selection.end)
         == GHOSTTY_SUCCESS
     else { return nil }
+
+    // Follow a soft-wrapped line past either viewport edge, so a URL cut by the edge stays whole.
+    func rowFlag(_ ref: inout GhosttyGridRef, _ data: GhosttyRowData) -> Bool {
+      var row: GhosttyRow = 0
+      var flag = false
+      return ghostty_grid_ref_row(&ref, &row) == GHOSTTY_SUCCESS
+        && ghostty_row_get(row, data, &flag) == GHOSTTY_SUCCESS && flag
+    }
+    func screenRow(beside ref: inout GhosttyGridRef, x: UInt16, offset: Int) -> GhosttyGridRef? {
+      var coordinate = GhosttyPointCoordinate()
+      guard ghostty_terminal_point_from_grid_ref(terminal, &ref, GHOSTTY_POINT_TAG_SCREEN, &coordinate)
+        == GHOSTTY_SUCCESS, Int(coordinate.y) + offset >= 0
+      else { return nil }
+      var point = GhosttyPoint()
+      point.tag = GHOSTTY_POINT_TAG_SCREEN
+      point.value.coordinate = GhosttyPointCoordinate(x: x, y: UInt32(Int(coordinate.y) + offset))
+      var next = GhosttyGridRef()
+      return ghostty_terminal_grid_ref(terminal, point, &next) == GHOSTTY_SUCCESS ? next : nil
+    }
+    for _ in 0..<64 {
+      guard rowFlag(&selection.start, GHOSTTY_ROW_DATA_WRAP_CONTINUATION),
+        let above = screenRow(beside: &selection.start, x: 0, offset: -1)
+      else { break }
+      selection.start = above
+    }
+    for _ in 0..<64 {
+      guard rowFlag(&selection.end, GHOSTTY_ROW_DATA_WRAP),
+        let below = screenRow(beside: &selection.end, x: cols - 1, offset: 1)
+      else { break }
+      selection.end = below
+    }
+
     var formatter: GhosttyFormatter?
     guard ghostty_formatter_terminal_new(nil, &formatter, terminal) == GHOSTTY_SUCCESS, let formatter
     else { return nil }
