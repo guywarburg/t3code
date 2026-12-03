@@ -611,6 +611,10 @@
       "types": "./src/fileLinks.ts",
       "import": "./src/fileLinks.ts"
     },
+    "./terminalLinks": {
+      "types": "./src/terminalLinks.ts",
+      "import": "./src/terminalLinks.ts"
+    },
     "./inlineSkills": {
       "types": "./src/inlineSkills.ts",
       "import": "./src/inlineSkills.ts"

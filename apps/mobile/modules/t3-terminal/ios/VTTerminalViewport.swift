@@ -299,6 +299,68 @@ final class VTTerminalViewport: UIView {
     return rows.joined(separator: "\n")
   }
 
+  /// The viewport as logical lines (soft-wrapped rows joined, so a long URL stays whole) and
+  /// the distinct OSC 8 hyperlink targets on screen, whose display text need not be the URL.
+  func viewportCapture() -> (text: String, hyperlinks: [String])? {
+    guard let terminal else { return nil }
+    var cols: UInt16 = 0
+    var rows: UInt16 = 0
+    guard ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_COLS, &cols) == GHOSTTY_SUCCESS,
+      ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_ROWS, &rows) == GHOSTTY_SUCCESS,
+      cols > 0, rows > 0
+    else { return nil }
+
+    func viewportPoint(_ x: UInt16, _ y: UInt16) -> GhosttyPoint {
+      var point = GhosttyPoint()
+      point.tag = GHOSTTY_POINT_TAG_VIEWPORT
+      point.value.coordinate = GhosttyPointCoordinate(x: x, y: UInt32(y))
+      return point
+    }
+
+    var selection = GhosttySelection()
+    guard ghostty_terminal_grid_ref(terminal, viewportPoint(0, 0), &selection.start) == GHOSTTY_SUCCESS,
+      ghostty_terminal_grid_ref(terminal, viewportPoint(cols - 1, rows - 1), &selection.end)
+        == GHOSTTY_SUCCESS
+    else { return nil }
+    var formatter: GhosttyFormatter?
+    guard ghostty_formatter_terminal_new(nil, &formatter, terminal) == GHOSTTY_SUCCESS, let formatter
+    else { return nil }
+    defer { ghostty_formatter_free(formatter) }
+    var unwrap = true
+    var bytes: UnsafeMutablePointer<UInt8>?
+    var length = 0
+    guard ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_SELECTION, &selection) == GHOSTTY_SUCCESS,
+      ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_UNWRAP, &unwrap) == GHOSTTY_SUCCESS,
+      ghostty_formatter_format_alloc(formatter, nil, &bytes, &length) == GHOSTTY_SUCCESS
+    else { return nil }
+    let text = bytes.map { String(decoding: UnsafeBufferPointer(start: $0, count: length), as: UTF8.self) } ?? ""
+    if let bytes { ghostty_free(nil, bytes, length) }
+
+    var hyperlinks: [String] = []
+    var uriBuffer = [UInt8](repeating: 0, count: 256)
+    var previous: String?
+    for y in 0..<rows {
+      for x in 0..<cols {
+        var ref = GhosttyGridRef()
+        var written = 0
+        guard ghostty_terminal_grid_ref(terminal, viewportPoint(x, y), &ref) == GHOSTTY_SUCCESS else { continue }
+        var capacity = uriBuffer.count
+        var result = ghostty_grid_ref_hyperlink_uri(&ref, &uriBuffer, capacity, &written)
+        if result == GHOSTTY_OUT_OF_SPACE {
+          capacity = written
+          uriBuffer = [UInt8](repeating: 0, count: capacity)
+          result = ghostty_grid_ref_hyperlink_uri(&ref, &uriBuffer, capacity, &written)
+        }
+        let uri = result == GHOSTTY_SUCCESS && written > 0
+          ? String(decoding: uriBuffer.prefix(written), as: UTF8.self) : nil
+        // A link spans consecutive cells; record it once per run, and once overall.
+        if let uri, uri != previous, !hyperlinks.contains(uri) { hyperlinks.append(uri) }
+        previous = uri
+      }
+    }
+    return (text, hyperlinks)
+  }
+
   private struct Glyph {
     var text: String
     var rect: CGRect

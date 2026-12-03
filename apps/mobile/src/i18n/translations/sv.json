@@ -10352,7 +10352,6 @@
   "90de47fa94f44b62": "Tryck på första och sista raden för att markera ett intervall.",
   "59d1d5892fa0fffc": "Markera färre rader för att hålla dig inom kontextgränsen.",
   "2b329deca4887b44": "Ingen terminalutdata",
-  "cf516cf6181ce51f": "Det finns ingen synlig utdata att bifoga.",
   "5464cc78adee8f88": "Terminal",
   "1b2146f6e61d72ec": "Stäng terminal",
   "38b743d07ea9180f": "Terminalalternativ",
@@ -10382,9 +10381,7 @@
   "0ce3d31b69b4436c": "Läser befintliga terminalsessioner.",
   "0178ad07c0010738": "Inga terminalsessioner",
   "3ae025ce785427a9": "Befintliga terminaler visas här när en annan klient öppnar en.",
-  "92f2abd803e5398b": "Bifoga utdata",
   "2b7d3f3d55346760": "Visa tangentbordet",
-  "1f0617ea7c1c6041": "Bifoga synlig utdata",
   "06e095c8cf5adbd3": "Uppgift körs",
   "bd711f8382029bd2": "Redo",
   "387a1caf905f3f0f": "Startar",
@@ -12683,5 +12680,13 @@
   "0ee67c40e79362f8": "Arbetsmappen saknas",
   "2df76011417604dd": "Tråden fortsätter i en tom mapp. Konversationen finns kvar här.",
   "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
-  "6837963e9a802a65": "Nuvarande mapp"
+  "6837963e9a802a65": "Nuvarande mapp",
+  "4d941e5a53e82a93": ["Öppna ", ["url"]],
+  "50e1f86ed300b4a2": "Tryck länge för att kopiera länken.",
+  "6bc16c2986fda4d3": "Länken kopierades",
+  "313147c7fdcd71cd": "Kopiera markerad utdata",
+  "0b054de69d7c2b0f": "Länkar",
+  "45ea5c20d00d189c": "Det finns ingen synlig utdata att kopiera eller bifoga.",
+  "769be06ea72129f8": "Kopiera, länkar och bifoga",
+  "c321eae9109262bc": "Kopiera, länkar och bifoga"
 }

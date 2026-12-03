@@ -568,14 +568,15 @@ internal class TerminalCanvasView(context: Context) : View(context) {
     override fun onDown(event: MotionEvent): Boolean {
       scroller.forceFinished(true)
       removeCallbacks(flingRunnable)
-      onRequestKeyboard?.invoke()
       return true
     }
 
+    // Only a tap raises the keyboard: scrolling or long-pressing to copy must not resize the view.
     override fun onSingleTapUp(event: MotionEvent): Boolean {
       if (selectionActive) {
         clearSelection()
       } else {
+        onRequestKeyboard?.invoke()
         performClick()
       }
       return true

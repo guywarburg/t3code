@@ -31,6 +31,7 @@ import {
 } from "./terminalTheme";
 import { useTerminalSurfaceBuffer } from "./useTerminalSurfaceBuffer";
 import { createTerminalOutputWriter } from "./terminalOutputWriter";
+import type { NativeTerminalCaptureEvent } from "./terminalCapture";
 
 interface TerminalInputEvent {
   readonly data: string;
@@ -60,7 +61,7 @@ interface TerminalSurfaceProps extends ViewProps {
   readonly autoFocus?: boolean;
   readonly keyboardFocusRequest?: number;
   readonly captureRequest?: number;
-  readonly onCapture?: (text: string) => void;
+  readonly onCapture?: (capture: NativeTerminalCaptureEvent) => void;
   readonly theme?: TerminalTheme;
   readonly onInput: (data: string) => void;
   readonly onPaste?: (text: string) => void;
@@ -305,7 +306,7 @@ const ReadyTerminalSurface = memo(function ReadyTerminalSurface({
           }}
           onResize={handleNativeResize}
           captureRequest={props.captureRequest}
-          onCapture={(event) => props.onCapture?.(event.nativeEvent.text)}
+          onCapture={(event) => props.onCapture?.(event.nativeEvent)}
         />
       </View>
     );

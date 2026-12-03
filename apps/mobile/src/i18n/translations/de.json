@@ -10465,7 +10465,6 @@
   "90de47fa94f44b62": "Tippe auf die erste und letzte Zeile, um einen Bereich auszuwählen.",
   "59d1d5892fa0fffc": "Wähle weniger Zeilen aus, um das Kontextlimit einzuhalten.",
   "2b329deca4887b44": "Keine Terminal-Ausgabe",
-  "cf516cf6181ce51f": "Es gibt keine sichtbare Ausgabe zum Anhängen.",
   "5464cc78adee8f88": "Terminal",
   "1b2146f6e61d72ec": "Terminal schließen",
   "38b743d07ea9180f": "Terminal-Optionen",
@@ -10495,9 +10494,7 @@
   "0ce3d31b69b4436c": "Bestehende Terminal-Sitzungen werden gelesen.",
   "0178ad07c0010738": "Keine Terminal-Sitzungen",
   "3ae025ce785427a9": "Bestehende Terminals erscheinen hier, wenn ein anderer Client eines öffnet.",
-  "92f2abd803e5398b": "Ausgabe anhängen",
   "2b7d3f3d55346760": "Tastatur anzeigen",
-  "1f0617ea7c1c6041": "Sichtbare Ausgabe anhängen",
   "06e095c8cf5adbd3": "Aufgabe läuft",
   "bd711f8382029bd2": "Bereit",
   "387a1caf905f3f0f": "Wird gestartet",
@@ -12855,5 +12852,13 @@
   "0ee67c40e79362f8": "Arbeitsordner fehlt",
   "2df76011417604dd": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
   "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
-  "6837963e9a802a65": "Aktueller Ordner"
+  "6837963e9a802a65": "Aktueller Ordner",
+  "4d941e5a53e82a93": ["Öffnen: ", ["url"]],
+  "50e1f86ed300b4a2": "Lange drücken, um den Link zu kopieren.",
+  "6bc16c2986fda4d3": "Link kopiert",
+  "313147c7fdcd71cd": "Ausgewählte Ausgabe kopieren",
+  "0b054de69d7c2b0f": "Links",
+  "45ea5c20d00d189c": "Es gibt keine sichtbare Ausgabe zum Kopieren oder Anhängen.",
+  "769be06ea72129f8": "Kopieren, Links & Anhängen",
+  "c321eae9109262bc": "Kopieren, Links & Anhängen"
 }

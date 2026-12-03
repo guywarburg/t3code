@@ -213,7 +213,12 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
           return line
         }
         .joined(separator: "\n")
-      onCapture(["text": normalized])
+      var payload: [String: Any] = ["text": normalized]
+      if let capture = terminalViewport.viewportCapture() {
+        payload["unwrappedText"] = capture.text
+        payload["hyperlinks"] = capture.hyperlinks
+      }
+      onCapture(payload)
     }
   }
 

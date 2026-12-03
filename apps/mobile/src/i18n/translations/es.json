@@ -10446,7 +10446,6 @@
   "90de47fa94f44b62": "Toca la primera y la última línea para seleccionar un rango.",
   "59d1d5892fa0fffc": "Selecciona menos líneas para no superar el límite de contexto.",
   "2b329deca4887b44": "No hay salida de terminal",
-  "cf516cf6181ce51f": "No hay salida visible que adjuntar.",
   "5464cc78adee8f88": "Terminal",
   "1b2146f6e61d72ec": "Cerrar terminal",
   "38b743d07ea9180f": "Opciones de la terminal",
@@ -10476,9 +10475,7 @@
   "0ce3d31b69b4436c": "Leyendo las sesiones de terminal existentes.",
   "0178ad07c0010738": "No hay sesiones de terminal",
   "3ae025ce785427a9": "Las terminales existentes aparecerán aquí cuando otro cliente abra una.",
-  "92f2abd803e5398b": "Adjuntar salida",
   "2b7d3f3d55346760": "Mostrar teclado",
-  "1f0617ea7c1c6041": "Adjuntar la salida visible",
   "06e095c8cf5adbd3": "Tarea en ejecución",
   "bd711f8382029bd2": "Lista",
   "387a1caf905f3f0f": "Iniciando",
@@ -12818,5 +12815,13 @@
   "0ee67c40e79362f8": "Falta la carpeta de trabajo",
   "2df76011417604dd": "Este hilo continuará en una carpeta vacía. La conversación se queda aquí.",
   "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
-  "6837963e9a802a65": "Carpeta actual"
+  "6837963e9a802a65": "Carpeta actual",
+  "4d941e5a53e82a93": ["Abrir ", ["url"]],
+  "50e1f86ed300b4a2": "Mantén pulsado para copiar el enlace.",
+  "6bc16c2986fda4d3": "Enlace copiado",
+  "313147c7fdcd71cd": "Copiar la salida seleccionada",
+  "0b054de69d7c2b0f": "Enlaces",
+  "45ea5c20d00d189c": "No hay salida visible para copiar ni adjuntar.",
+  "769be06ea72129f8": "Copiar, enlaces y adjuntar",
+  "c321eae9109262bc": "Copiar, enlaces y adjuntar"
 }

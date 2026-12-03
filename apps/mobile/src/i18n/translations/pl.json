@@ -11422,7 +11422,6 @@
   "90de47fa94f44b62": "Dotknij pierwszego i ostatniego wiersza, aby wybrać zakres.",
   "59d1d5892fa0fffc": "Wybierz mniej wierszy, aby zmieścić się w limicie kontekstu.",
   "2b329deca4887b44": "Brak wyjścia terminala",
-  "cf516cf6181ce51f": "Brak widocznego wyjścia do załączenia.",
   "5464cc78adee8f88": "Terminal",
   "1b2146f6e61d72ec": "Zamknij terminal",
   "38b743d07ea9180f": "Opcje terminala",
@@ -11452,9 +11451,7 @@
   "0ce3d31b69b4436c": "Odczytywanie istniejących sesji terminala.",
   "0178ad07c0010738": "Brak sesji terminala",
   "3ae025ce785427a9": "Istniejące terminale pojawią się tutaj, gdy inny klient je otworzy.",
-  "92f2abd803e5398b": "Załącz wyjście",
   "2b7d3f3d55346760": "Pokaż klawiaturę",
-  "1f0617ea7c1c6041": "Załącz widoczne wyjście",
   "06e095c8cf5adbd3": "Zadanie działa",
   "bd711f8382029bd2": "Gotowe",
   "387a1caf905f3f0f": "Uruchamianie",
@@ -13854,5 +13851,13 @@
   "0ee67c40e79362f8": "Brak folderu roboczego",
   "2df76011417604dd": "Ten wątek będzie kontynuowany w pustym folderze. Historia rozmowy zostanie tutaj.",
   "9ed416604a3e6a5f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
-  "6837963e9a802a65": "Bieżący folder"
+  "6837963e9a802a65": "Bieżący folder",
+  "4d941e5a53e82a93": ["Otwórz ", ["url"]],
+  "50e1f86ed300b4a2": "Przytrzymaj, aby skopiować link.",
+  "6bc16c2986fda4d3": "Skopiowano link",
+  "313147c7fdcd71cd": "Kopiuj zaznaczone wyjście",
+  "0b054de69d7c2b0f": "Linki",
+  "45ea5c20d00d189c": "Brak widocznego wyjścia do skopiowania lub załączenia.",
+  "769be06ea72129f8": "Kopiuj, linki i załącz",
+  "c321eae9109262bc": "Kopiuj, linki i załącz"
 }

@@ -10437,7 +10437,6 @@
   "90de47fa94f44b62": "Toque na primeira e na última linha para selecionar um intervalo.",
   "59d1d5892fa0fffc": "Selecione menos linhas para caber no limite de contexto.",
   "2b329deca4887b44": "Nenhuma saída do terminal",
-  "cf516cf6181ce51f": "Não há saída visível para anexar.",
   "5464cc78adee8f88": "Terminal",
   "1b2146f6e61d72ec": "Fechar terminal",
   "38b743d07ea9180f": "Opções do terminal",
@@ -10467,9 +10466,7 @@
   "0ce3d31b69b4436c": "Lendo as sessões de terminal existentes.",
   "0178ad07c0010738": "Nenhuma sessão de terminal",
   "3ae025ce785427a9": "Os terminais existentes aparecerão aqui quando outro cliente abrir um.",
-  "92f2abd803e5398b": "Anexar saída",
   "2b7d3f3d55346760": "Mostrar teclado",
-  "1f0617ea7c1c6041": "Anexar saída visível",
   "06e095c8cf5adbd3": "Tarefa em execução",
   "bd711f8382029bd2": "Pronto",
   "387a1caf905f3f0f": "Iniciando",
@@ -12810,5 +12807,13 @@
   "0ee67c40e79362f8": "Pasta de trabalho ausente",
   "2df76011417604dd": "Esta conversa continuará em uma pasta vazia. O histórico permanece aqui.",
   "9ed416604a3e6a5f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
-  "6837963e9a802a65": "Pasta atual"
+  "6837963e9a802a65": "Pasta atual",
+  "4d941e5a53e82a93": ["Abrir ", ["url"]],
+  "50e1f86ed300b4a2": "Toque e segure para copiar o link.",
+  "6bc16c2986fda4d3": "Link copiado",
+  "313147c7fdcd71cd": "Copiar a saída selecionada",
+  "0b054de69d7c2b0f": "Links",
+  "45ea5c20d00d189c": "Não há saída visível para copiar ou anexar.",
+  "769be06ea72129f8": "Copiar, links e anexar",
+  "c321eae9109262bc": "Copiar, links e anexar"
 }

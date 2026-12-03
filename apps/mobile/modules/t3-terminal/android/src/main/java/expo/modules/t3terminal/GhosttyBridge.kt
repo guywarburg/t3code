@@ -61,4 +61,8 @@ internal object GhosttyBridge {
   @JvmStatic external fun nativeClearSelection(handle: Long)
 
   @JvmStatic external fun nativeGetSelectionText(handle: Long): ByteArray?
+
+  @JvmStatic external fun nativeViewportText(handle: Long): ByteArray?
+
+  @JvmStatic external fun nativeViewportHyperlinks(handle: Long): ByteArray?
 }

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <mutex>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -378,6 +379,122 @@ Java_expo_modules_t3terminal_GhosttyBridge_nativeGetSelectionText(JNIEnv* env, j
   }
   ghostty_free(nullptr, bytes, len);
   return result;
+}
+
+namespace {
+
+GhosttyPoint ViewportPoint(uint16_t x, uint16_t y) {
+  GhosttyPoint point{};
+  point.tag = GHOSTTY_POINT_TAG_VIEWPORT;
+  point.value.coordinate.x = x;
+  point.value.coordinate.y = y;
+  return point;
+}
+
+jbyteArray ToByteArray(JNIEnv* env, const uint8_t* bytes, size_t len) {
+  auto result = env->NewByteArray(static_cast<jsize>(len));
+  if (result != nullptr && len > 0) {
+    env->SetByteArrayRegion(result, 0, static_cast<jsize>(len),
+                            reinterpret_cast<const jbyte*>(bytes));
+  }
+  return result;
+}
+
+}  // namespace
+
+// Returns the viewport as UTF-8 logical lines: soft-wrapped rows are joined so a long URL
+// stays whole, and each line's trailing whitespace is trimmed. Null when there is no terminal.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_expo_modules_t3terminal_GhosttyBridge_nativeViewportText(JNIEnv* env, jclass,
+                                                               jlong handle) {
+  auto* session = FromHandle(handle);
+  if (session == nullptr) return nullptr;
+  std::lock_guard<std::mutex> lock(session->mutex);
+  uint16_t cols = 0;
+  uint16_t rows = 0;
+  GhosttySelection selection{};
+  if (ghostty_terminal_get(session->terminal, GHOSTTY_TERMINAL_DATA_COLS, &cols) !=
+          GHOSTTY_SUCCESS ||
+      ghostty_terminal_get(session->terminal, GHOSTTY_TERMINAL_DATA_ROWS, &rows) !=
+          GHOSTTY_SUCCESS ||
+      cols == 0 || rows == 0 ||
+      ghostty_terminal_grid_ref(session->terminal, ViewportPoint(0, 0), &selection.start) !=
+          GHOSTTY_SUCCESS ||
+      ghostty_terminal_grid_ref(session->terminal, ViewportPoint(cols - 1, rows - 1),
+                                &selection.end) != GHOSTTY_SUCCESS) {
+    return nullptr;
+  }
+  GhosttyFormatter formatter = nullptr;
+  if (ghostty_formatter_terminal_new(nullptr, &formatter, session->terminal) !=
+      GHOSTTY_SUCCESS) {
+    return nullptr;
+  }
+  const bool unwrap = true;
+  uint8_t* bytes = nullptr;
+  size_t len = 0;
+  const auto result_code =
+      ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_SELECTION, &selection) ==
+                  GHOSTTY_SUCCESS &&
+              ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_UNWRAP, &unwrap) ==
+                  GHOSTTY_SUCCESS
+          ? ghostty_formatter_format_alloc(formatter, nullptr, &bytes, &len)
+          : GHOSTTY_INVALID_VALUE;
+  ghostty_formatter_free(formatter);
+  if (result_code != GHOSTTY_SUCCESS) return nullptr;
+  auto result = ToByteArray(env, bytes, len);
+  if (bytes != nullptr) ghostty_free(nullptr, bytes, len);
+  return result;
+}
+
+// Returns the distinct OSC 8 hyperlink targets in the viewport, UTF-8 and newline-separated
+// (an OSC 8 URI cannot contain one), in screen order. Their display text need not be the URL.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_expo_modules_t3terminal_GhosttyBridge_nativeViewportHyperlinks(JNIEnv* env, jclass,
+                                                                     jlong handle) {
+  auto* session = FromHandle(handle);
+  if (session == nullptr) return nullptr;
+  std::lock_guard<std::mutex> lock(session->mutex);
+  uint16_t cols = 0;
+  uint16_t rows = 0;
+  if (ghostty_terminal_get(session->terminal, GHOSTTY_TERMINAL_DATA_COLS, &cols) !=
+          GHOSTTY_SUCCESS ||
+      ghostty_terminal_get(session->terminal, GHOSTTY_TERMINAL_DATA_ROWS, &rows) !=
+          GHOSTTY_SUCCESS) {
+    return nullptr;
+  }
+  std::vector<std::string> uris;
+  std::vector<uint8_t> buffer(256);
+  std::string previous;
+  for (uint16_t y = 0; y < rows; ++y) {
+    for (uint16_t x = 0; x < cols; ++x) {
+      GhosttyGridRef ref{};
+      if (ghostty_terminal_grid_ref(session->terminal, ViewportPoint(x, y), &ref) !=
+          GHOSTTY_SUCCESS) {
+        continue;
+      }
+      size_t written = 0;
+      auto code = ghostty_grid_ref_hyperlink_uri(&ref, buffer.data(), buffer.size(), &written);
+      if (code == GHOSTTY_OUT_OF_SPACE) {
+        buffer.resize(written);
+        code = ghostty_grid_ref_hyperlink_uri(&ref, buffer.data(), buffer.size(), &written);
+      }
+      std::string uri = code == GHOSTTY_SUCCESS && written > 0
+                            ? std::string(reinterpret_cast<const char*>(buffer.data()), written)
+                            : std::string();
+      // A link spans consecutive cells; record it once per run, and once overall.
+      if (!uri.empty() && uri != previous &&
+          std::find(uris.begin(), uris.end(), uri) == uris.end()) {
+        uris.push_back(uri);
+      }
+      previous = std::move(uri);
+    }
+  }
+  std::string joined;
+  for (const auto& uri : uris) {
+    if (!joined.empty()) joined.push_back('\n');
+    joined += uri;
+  }
+  return ToByteArray(env, reinterpret_cast<const uint8_t*>(joined.data()), joined.size());
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL

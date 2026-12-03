@@ -6,6 +6,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
+import * as Clipboard from "expo-clipboard";
 import { msg, T, useGT } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -13,12 +14,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Sheet } from "../../components/ui/Sheet";
 import { Button } from "../../components/ui/Button";
+import { IconButton } from "../../components/ui/IconButton";
+import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { uuidv4 } from "../../lib/uuid";
 import { m } from "../../i18n/messages";
 import { insertComposerDraftContext } from "../../state/use-composer-drafts";
+import type { TerminalCapture } from "./terminalCapture";
 
 export function TerminalContextSheet(props: {
-  text: string;
+  capture: TerminalCapture;
   environmentId: EnvironmentId;
   threadId: ThreadId;
   terminalId: string;
@@ -28,10 +32,16 @@ export function TerminalContextSheet(props: {
 }) {
   const insets = useSafeAreaInsets();
   const gt = useGT();
-  const lines = props.text.replace(/\n+$/, "").split("\n");
+  const lines = props.capture.text.replace(/\n+$/, "").split("\n");
   const [range, setRange] = useState({ start: 0, end: lines.length - 1 });
   const [anchor, setAnchor] = useState<number | null>(null);
+  // What the clipboard last received from this sheet, so its button can say so.
+  const [copied, setCopied] = useState<string | null>(null);
   const selectedText = lines.slice(range.start, range.end + 1).join("\n");
+  const copy = (text: string) => {
+    setCopied(text);
+    void Clipboard.setStringAsync(text).catch(() => setCopied(null));
+  };
   const tooLarge = selectedText.length > COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS;
   const attach = () => {
     if (!selectedText.trim() || tooLarge) return;
@@ -70,6 +80,34 @@ export function TerminalContextSheet(props: {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}
       >
+        {props.capture.links.length > 0 ? (
+          <View className="pb-5">
+            <Text className="pb-2 text-sm font-t3-bold text-foreground">
+              <T>Links</T>
+            </Text>
+            <View className="overflow-hidden rounded-xl bg-card-alt">
+              {props.capture.links.map((url) => (
+                <View key={url} className="flex-row items-center gap-1 py-1 pl-3 pr-1">
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={gt`Open ${{ url }}`}
+                    accessibilityHint={gt`Long press to copy the link.`}
+                    className="flex-1 py-2"
+                    onPress={() => void tryOpenExternalUrl(url, "external-link")}
+                    onLongPress={() => copy(url)}
+                  >
+                    <Text className="font-mono text-sm text-primary">{url}</Text>
+                  </Pressable>
+                  <IconButton
+                    accessibilityLabel={copied === url ? gt`Link copied` : gt`Copy link`}
+                    icon={copied === url ? "checkmark" : "doc.on.doc"}
+                    onPress={() => copy(url)}
+                  />
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
         <Text className="pb-4 text-sm text-foreground-muted">
           <T>Tap the first and last line to select a range.</T>
         </Text>
@@ -114,6 +152,13 @@ export function TerminalContextSheet(props: {
             <T>Select fewer lines to fit the context limit.</T>
           </Text>
         ) : null}
+        <Button
+          label={copied === selectedText ? gt`Copied` : gt`Copy selected output`}
+          icon={copied === selectedText ? "checkmark" : "doc.on.doc"}
+          fullWidth
+          disabled={!selectedText.trim()}
+          onPress={() => copy(selectedText)}
+        />
         <Button
           label={gt`Attach selected output`}
           tone="primary"

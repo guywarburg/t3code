@@ -60,7 +60,16 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
           }.trimEnd()
         }
       } ?: ""
-      onCapture(mapOf("text" to text))
+      val payload = mutableMapOf<String, Any>("text" to text)
+      if (terminalHandle != 0L) {
+        GhosttyBridge.nativeViewportText(terminalHandle)?.let {
+          payload["unwrappedText"] = String(it, Charsets.UTF_8)
+        }
+        GhosttyBridge.nativeViewportHyperlinks(terminalHandle)?.let { bytes ->
+          payload["hyperlinks"] = String(bytes, Charsets.UTF_8).split('\n').filter { it.isNotEmpty() }
+        }
+      }
+      onCapture(payload)
     }
   private var terminalHandle = 0L
   private var fedBuffer = ""

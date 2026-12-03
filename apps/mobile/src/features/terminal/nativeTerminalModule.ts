@@ -3,6 +3,7 @@ import type { NativeSyntheticEvent, ViewProps } from "react-native";
 import { requireNativeView, requireOptionalNativeModule } from "expo";
 
 import { NativeViewResolutionError } from "../../native/nativeViewResolutionError";
+import type { NativeTerminalCaptureEvent } from "./terminalCapture";
 
 const NATIVE_TERMINAL_MODULE_NAME = "T3TerminalSurface";
 
@@ -32,7 +33,7 @@ export interface NativeTerminalSurfaceProps extends ViewProps {
   readonly readOnly?: boolean;
   readonly focusRequest?: number;
   readonly captureRequest?: number;
-  readonly onCapture?: (event: NativeSyntheticEvent<{ readonly text: string }>) => void;
+  readonly onCapture?: (event: NativeSyntheticEvent<NativeTerminalCaptureEvent>) => void;
   readonly themeConfig?: string;
   readonly backgroundColor?: string;
   readonly foregroundColor?: string;

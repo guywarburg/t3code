@@ -9,7 +9,10 @@ import {
   ThreadId,
   sessionGrantsScope,
 } from "@t3tools/contracts";
-import { type KnownTerminalSession } from "@t3tools/client-runtime/state/terminal";
+import {
+  terminalOutputText,
+  type KnownTerminalSession,
+} from "@t3tools/client-runtime/state/terminal";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppBar } from "../../components/ui/AppBar";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
@@ -22,6 +25,11 @@ import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText as Text } from "../../components/ui/AppText";
 import { TerminalContextSheet } from "./TerminalContextSheet";
+import {
+  captureFromRawOutput,
+  resolveTerminalCapture,
+  type TerminalCapture,
+} from "./terminalCapture";
 import { hasNativeTerminalSurface, supportsNativeTerminalOutput } from "./nativeTerminalModule";
 import * as Clipboard from "expo-clipboard";
 import * as Schema from "effect/Schema";
@@ -108,6 +116,7 @@ function TerminalHeader(props: {
   readonly onDecreaseFontSize: () => void;
   readonly onIncreaseFontSize: () => void;
   readonly onOpenNewTerminal: () => void;
+  readonly onOpenOutput: () => void;
   readonly onSelectTerminal: (terminalId: string) => void;
 }) {
   const gt = useGT();
@@ -193,6 +202,12 @@ function TerminalHeader(props: {
                     selected: session.terminalId === props.terminalId,
                     onPress: () => props.onSelectTerminal(session.terminalId),
                   })),
+                  {
+                    id: "terminal-output",
+                    title: gt`Copy, links & attach`,
+                    icon: "doc.on.doc",
+                    onPress: props.onOpenOutput,
+                  },
                   {
                     id: "terminal-new",
                     disabled: !props.canOperateTerminal,
@@ -437,11 +452,7 @@ function ThreadTerminal(props: {
   // Any new positive value triggers capture, even on remount. Pass one only while pending and keep increasing it.
   const captureSequenceRef = useRef(0);
   const [captureRequest, setCaptureRequest] = useState(0);
-  const [capturedOutput, setCapturedOutput] = useState<string | null>(null);
-  const requestCapture = () => {
-    captureSequenceRef.current += 1;
-    setCaptureRequest(captureSequenceRef.current);
-  };
+  const [capturedOutput, setCapturedOutput] = useState<TerminalCapture | null>(null);
   const {
     isReady: hasResolvedFontPreference,
     appearance,
@@ -839,6 +850,30 @@ function ThreadTerminal(props: {
     void KeyboardController.dismiss();
   };
 
+  const showCapture = (capture: TerminalCapture) => {
+    if (capture.text.trim()) setCapturedOutput(capture);
+    else
+      Dialog.alert(
+        m(msg("No terminal output")),
+        m(msg("There is no visible output to copy or attach.")),
+      );
+  };
+
+  const handleOpenOutput = () => {
+    void KeyboardController.dismiss();
+    if (hasNativeTerminalSurface()) {
+      captureSequenceRef.current += 1;
+      setCaptureRequest(captureSequenceRef.current);
+      return;
+    }
+    // The text fallback cannot capture; read what it shows.
+    showCapture(
+      captureFromRawOutput(
+        terminal.output === null ? terminal.buffer : terminalOutputText(terminal.output),
+      ),
+    );
+  };
+
   const handleShowKeyboard = () => {
     if (!canOperateTerminal) return;
     setAccessory((current) => ({ ...current, dismissed: false }));
@@ -870,7 +905,7 @@ function ThreadTerminal(props: {
     <>
       {capturedOutput !== null ? (
         <TerminalContextSheet
-          text={capturedOutput}
+          capture={capturedOutput}
           environmentId={selectedThread.environmentId}
           threadId={selectedThread.id}
           terminalId={terminalId}
@@ -899,6 +934,7 @@ function ThreadTerminal(props: {
         onDecreaseFontSize={handleDecreaseFontSize}
         onIncreaseFontSize={handleIncreaseFontSize}
         onOpenNewTerminal={handleOpenNewTerminal}
+        onOpenOutput={handleOpenOutput}
         onSelectTerminal={handleSelectTerminal}
       />
 
@@ -999,14 +1035,9 @@ function ThreadTerminal(props: {
                   isRunning={isRunning}
                   keyboardFocusRequest={keyboardFocusRequest}
                   captureRequest={captureRequest}
-                  onCapture={(text) => {
+                  onCapture={(event) => {
                     setCaptureRequest(0);
-                    if (text.trim()) setCapturedOutput(text);
-                    else
-                      Dialog.alert(
-                        m(msg("No terminal output")),
-                        m(msg("There is no visible output to attach.")),
-                      );
+                    showCapture(resolveTerminalCapture(event));
                   }}
                   onInput={handleInput}
                   onPaste={(text) => handlePaste(async () => text)}
@@ -1019,9 +1050,7 @@ function ThreadTerminal(props: {
 
               {Platform.OS === "android" && !isKeyboardVisible ? (
                 <View className="min-h-14 flex-row items-center gap-2 bg-card-alt px-2">
-                  {hasNativeTerminalSurface() ? (
-                    <Button label={gt`Attach output`} tone="text" onPress={requestCapture} />
-                  ) : null}
+                  <Button label={gt`Copy, links & attach`} tone="text" onPress={handleOpenOutput} />
                   <View className="flex-1" />
                   <IconButton
                     accessibilityLabel={gt`Show keyboard`}
@@ -1030,22 +1059,19 @@ function ThreadTerminal(props: {
                     onPress={handleShowKeyboard}
                   />
                 </View>
-              ) : Platform.OS !== "android" && !isKeyboardVisible && hasNativeTerminalSurface() ? (
+              ) : Platform.OS !== "android" && !isKeyboardVisible ? (
                 // Under the keyboard this row is unreachable, and the surface's keyboard inset
                 // already reserves that space, so keeping it would leave a gap above the toolbar.
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => {
-                    KeyboardController.dismiss();
-                    requestCapture();
-                  }}
+                  onPress={handleOpenOutput}
                   className="min-h-[44px] justify-center px-4 pt-2"
                   style={{
                     paddingBottom: 8 + (nativeColumnMetrics?.safeArea.bottom ?? insets.bottom),
                   }}
                 >
                   <Text style={{ color: terminalTheme.foreground }}>
-                    <T>Attach visible output</T>
+                    <T>Copy, links & attach</T>
                   </Text>
                 </Pressable>
               ) : null}

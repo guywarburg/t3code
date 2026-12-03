@@ -1,13 +1,14 @@
-import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
+import { resolvePathLinkTarget } from "./fileLinks.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
   collectWrappedTerminalLinkLine,
   extractTerminalLinks,
+  extractTerminalUrls,
   isTerminalUrl,
   resolveTerminalLinkTarget,
   type TerminalBufferLineLike,
-} from "./terminal-links";
+} from "./terminalLinks.ts";
 
 function createBufferLine(text: string, isWrapped = false): TerminalBufferLineLike {
   return {
@@ -453,6 +454,33 @@ describe("extractTerminalLinks", () => {
     expect(extractTerminalLinks(`wrote ${path}`)).toEqual([
       { kind: "path", text: path, start: 6, end: 6 + path.length },
     ]);
+  });
+});
+
+describe("extractTerminalUrls", () => {
+  it("returns each web URL once, in order, without paths or other schemes", () => {
+    expect(
+      extractTerminalUrls(
+        [
+          "Open https://github.com/login/device (code ABCD-1234).",
+          "  ➜  Local:   http://localhost:5173/",
+          "see ./src/index.ts:12:3 and redis://cache:6379/0",
+          "again: https://github.com/login/device",
+        ].join("\n"),
+      ),
+    ).toEqual(["https://github.com/login/device", "http://localhost:5173/"]);
+  });
+
+  it("finds a long URL only once its soft-wrapped rows are joined", () => {
+    const url = `https://accounts.example.com/o/oauth2/auth?client_id=${"x".repeat(60)}&state=abc`;
+    const rows = url.match(/.{1,40}/gu) ?? [];
+    expect(extractTerminalUrls(`Visit ${url} to sign in`)).toEqual([url]);
+    expect(extractTerminalUrls(rows.join("\n"))).not.toContain(url);
+  });
+
+  it("returns nothing for text without web URLs", () => {
+    expect(extractTerminalUrls("")).toEqual([]);
+    expect(extractTerminalUrls("$ ls\nREADME.md  src")).toEqual([]);
   });
 });
 

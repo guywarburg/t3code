@@ -10257,7 +10257,6 @@
   "90de47fa94f44b62": "Tap the first and last line to select a range.",
   "59d1d5892fa0fffc": "Select fewer lines to fit the context limit.",
   "2b329deca4887b44": "No terminal output",
-  "cf516cf6181ce51f": "There is no visible output to attach.",
   "5464cc78adee8f88": "Terminal",
   "1b2146f6e61d72ec": "Close terminal",
   "38b743d07ea9180f": "Terminal options",
@@ -10287,9 +10286,7 @@
   "0ce3d31b69b4436c": "Reading existing terminal sessions.",
   "0178ad07c0010738": "No terminal sessions",
   "3ae025ce785427a9": "Existing terminals will appear here when another client opens one.",
-  "92f2abd803e5398b": "Attach output",
   "2b7d3f3d55346760": "Show keyboard",
-  "1f0617ea7c1c6041": "Attach visible output",
   "06e095c8cf5adbd3": "Task running",
   "bd711f8382029bd2": "Ready",
   "387a1caf905f3f0f": "Starting",
@@ -12610,5 +12607,13 @@
   "0ee67c40e79362f8": "Workspace folder missing",
   "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
   "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
-  "6837963e9a802a65": "Current folder"
+  "6837963e9a802a65": "Current folder",
+  "4d941e5a53e82a93": ["Open ", ["url"]],
+  "50e1f86ed300b4a2": "Long press to copy the link.",
+  "6bc16c2986fda4d3": "Link copied",
+  "313147c7fdcd71cd": "Copy selected output",
+  "0b054de69d7c2b0f": "Links",
+  "45ea5c20d00d189c": "There is no visible output to copy or attach.",
+  "769be06ea72129f8": "Copy, links & attach",
+  "c321eae9109262bc": "Copy, links & attach"
 }

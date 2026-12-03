@@ -10491,7 +10491,6 @@
   "90de47fa94f44b62": "Touchez la première et la dernière ligne pour sélectionner une plage.",
   "59d1d5892fa0fffc": "Sélectionnez moins de lignes pour respecter la limite de contexte.",
   "2b329deca4887b44": "Aucune sortie du terminal",
-  "cf516cf6181ce51f": "Aucune sortie visible à joindre.",
   "5464cc78adee8f88": "Terminal",
   "1b2146f6e61d72ec": "Fermer le terminal",
   "38b743d07ea9180f": "Options du terminal",
@@ -10521,9 +10520,7 @@
   "0ce3d31b69b4436c": "Lecture des sessions de terminal existantes.",
   "0178ad07c0010738": "Aucune session de terminal",
   "3ae025ce785427a9": "Les terminaux existants apparaîtront ici quand un autre client en ouvrira un.",
-  "92f2abd803e5398b": "Joindre la sortie",
   "2b7d3f3d55346760": "Afficher le clavier",
-  "1f0617ea7c1c6041": "Joindre la sortie visible",
   "06e095c8cf5adbd3": "Tâche en cours",
   "bd711f8382029bd2": "Prêt",
   "387a1caf905f3f0f": "Démarrage",
@@ -12863,5 +12860,13 @@
   "0ee67c40e79362f8": "Dossier de travail introuvable",
   "2df76011417604dd": "Cette conversation continuera dans un dossier vide. Son historique reste ici.",
   "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
-  "6837963e9a802a65": "Dossier actuel"
+  "6837963e9a802a65": "Dossier actuel",
+  "4d941e5a53e82a93": ["Ouvrir ", ["url"]],
+  "50e1f86ed300b4a2": "Appuyez longuement pour copier le lien.",
+  "6bc16c2986fda4d3": "Lien copié",
+  "313147c7fdcd71cd": "Copier la sortie sélectionnée",
+  "0b054de69d7c2b0f": "Liens",
+  "45ea5c20d00d189c": "Aucune sortie visible à copier ou à joindre.",
+  "769be06ea72129f8": "Copier, liens et joindre",
+  "c321eae9109262bc": "Copier, liens et joindre"
 }
